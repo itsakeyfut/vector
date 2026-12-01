@@ -1,11 +1,39 @@
 #ifndef VECTOR_VECTOR_H
 #define VECTOR_VECTOR_H
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-VECTOR_API int vector_add(int a, int b);
+typedef enum VectorError {
+    VECTOR_OK = 0,
+    // malloc / realloc が失敗したとき
+    VECTOR_ERR_NOMEM,
+    // サイズ計算が size_t に収まらないとき
+    VECTOR_ERR_OVERFLOW,
+    // 引数が不正（nullptr、elem_size == 0 など）
+    VECTOR_ERR_INVALID,
+} VectorError;
+
+typedef struct Vector {
+    // 要素の格納領域（バイト単位で扱う）
+    unsigned char *data;
+    // 使用中の要素数
+    size_t len;
+    // 確保済みの要素数
+    size_t cap;
+    // 1要素あたりのバイト数
+    size_t elem_size;
+} Vector;
+
+// 配列を初期化する。initial_cap == 0 ならメモリは確保しない。
+// 失敗した場合も *vec は空の状態になっているので、vector_free() で解放できる。
+[[nodiscard]] VECTOR_API VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap);
+
+// 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
+VECTOR_API void vector_free(Vector *vec);
 
 #ifdef __cplusplus
 }
