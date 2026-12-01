@@ -4,5 +4,12 @@ version = "0.1.0"
 lang = "c"
 edition = "c23"
 
+[toolchain]
+compiler = "clang"
+
+[build]
+warnings = "pedantic"
+warnings-as-errors = true
+
 [lib]
 kind = "static"
