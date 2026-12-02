@@ -106,6 +106,28 @@ VectorError vector_push(Vector *vec, const void *elem) {
     return VECTOR_OK;
 }
 
+VectorError vector_get(const Vector *vec, size_t i, void *out) {
+    if (vec == nullptr || out == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (i >= vec->len) {
+        return VECTOR_ERR_OUT_OF_BOUNDS;
+    }
+    memcpy(out, element_ptr(vec, i), vec->elem_size);
+    return VECTOR_OK;
+}
+
+VectorError vector_set(Vector *vec, size_t i, const void *elem) {
+    if (vec == nullptr || elem == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (i >= vec->len) {
+        return VECTOR_ERR_OUT_OF_BOUNDS;
+    }
+    memcpy(element_ptr(vec, i), elem, vec->elem_size);
+    return VECTOR_OK;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 

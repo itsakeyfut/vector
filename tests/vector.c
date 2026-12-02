@@ -170,3 +170,67 @@ cuno_test(reserve_keeps_existing_elements) {
     cuno_check_eq(ints[2], 2);
     vector_free(&vec);
 }
+
+// 0, 1, ..., n-1 の int を持つ配列を作る
+static void make_ints(Vector *vec, int n) {
+    cuno_require_eq(vector_init(vec, sizeof(int), 0), VECTOR_OK);
+    for (int i = 0; i < n; i++) {
+        cuno_require_eq(vector_push(vec, &i), VECTOR_OK);
+    }
+}
+
+cuno_test(get_copies_element) {
+    Vector vec;
+    make_ints(&vec, 3);
+
+    int out = -1;
+    cuno_require_eq(vector_get(&vec, 0, &out), VECTOR_OK);
+    cuno_check_eq(out, 0);
+    cuno_require_eq(vector_get(&vec, 2, &out), VECTOR_OK);
+    cuno_check_eq(out, 2);
+    vector_free(&vec);
+}
+
+cuno_test(get_rejects_index_at_len) {
+    Vector vec;
+    make_ints(&vec, 3);
+    cuno_require_eq(vector_reserve(&vec, 10), VECTOR_OK); // cap は 10 でも
+
+    int out = -1;
+    cuno_check_eq(vector_get(&vec, 3, &out), VECTOR_ERR_OUT_OF_BOUNDS); // 境界は len で判定する
+    cuno_check_eq(vector_get(&vec, SIZE_MAX, &out), VECTOR_ERR_OUT_OF_BOUNDS);
+    cuno_check_eq(out, -1); // 失敗時は書き換えない
+    vector_free(&vec);
+}
+
+cuno_test(get_rejects_invalid_arguments) {
+    Vector vec;
+    make_ints(&vec, 1);
+    int out;
+    cuno_check_eq(vector_get(nullptr, 0, &out), VECTOR_ERR_INVALID);
+    cuno_check_eq(vector_get(&vec, 0, nullptr), VECTOR_ERR_INVALID);
+    vector_free(&vec);
+}
+
+cuno_test(set_overwrites_element) {
+    Vector vec;
+    make_ints(&vec, 3);
+
+    int value = 42;
+    cuno_require_eq(vector_set(&vec, 1, &value), VECTOR_OK);
+
+    int out = -1;
+    cuno_require_eq(vector_get(&vec, 1, &out), VECTOR_OK);
+    cuno_check_eq(out, 42);
+    cuno_check_eq(vec.len, 3); // 要素数は変わらない
+    vector_free(&vec);
+}
+
+cuno_test(set_rejects_index_at_len) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int value = 42;
+    cuno_check_eq(vector_set(&vec, 3, &value), VECTOR_ERR_OUT_OF_BOUNDS);
+    cuno_check_eq(vector_set(&vec, 0, nullptr), VECTOR_ERR_INVALID);
+    vector_free(&vec);
+}

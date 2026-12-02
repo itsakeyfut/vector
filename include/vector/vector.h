@@ -15,6 +15,8 @@ typedef enum VectorError {
     VECTOR_ERR_OVERFLOW,
     // 引数が不正（nullptr、elem_size == 0 など）
     VECTOR_ERR_INVALID,
+    // 添字が範囲外のとき（i >= len）
+    VECTOR_ERR_OUT_OF_BOUNDS,
 } VectorError;
 
 typedef struct Vector {
@@ -40,6 +42,14 @@ typedef struct Vector {
 // elem は vec 自身のバッファ内を指してはならない（拡張で無効になりうるため）。
 // 失敗した場合、*vec は変更されない。
 [[nodiscard]] VECTOR_API VectorError vector_push(Vector *vec, const void *elem);
+
+// i 番目の要素を out にコピーする。i >= len なら VECTOR_ERR_OUT_OF_BOUNDS。
+// 失敗した場合、*out は変更されない。
+[[nodiscard]] VECTOR_API VectorError vector_get(const Vector *vec, size_t i, void *out);
+
+// i 番目の要素を elem の内容で上書きする。i >= len なら VECTOR_ERR_OUT_OF_BOUNDS。
+// elem は vec 自身のバッファ内を指してはならない。
+[[nodiscard]] VECTOR_API VectorError vector_set(Vector *vec, size_t i, const void *elem);
 
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
