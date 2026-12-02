@@ -234,3 +234,28 @@ cuno_test(set_rejects_index_at_len) {
     cuno_check_eq(vector_set(&vec, 0, nullptr), VECTOR_ERR_INVALID);
     vector_free(&vec);
 }
+
+cuno_test(at_points_into_the_buffer) {
+    Vector vec;
+    make_ints(&vec, 3);
+
+    int *p = vector_at(&vec, 2);
+    cuno_require_ne(p, nullptr);
+    cuno_check_eq(*p, 2);
+
+    *p = 99; // ポインタ経由の書き込みは配列の中身を変える
+    int out = -1;
+    cuno_require_eq(vector_get(&vec, 2, &out), VECTOR_OK);
+    cuno_check_eq(out, 99);
+    vector_free(&vec);
+}
+
+cuno_test(at_returns_null_out_of_bounds) {
+    Vector vec;
+    make_ints(&vec, 3);
+    cuno_check_eq(vector_at(&vec, 3), nullptr);
+    cuno_check_eq(vector_at(nullptr, 0), nullptr);
+    vector_free(&vec);
+
+    cuno_check_eq(vector_at(&vec, 0), nullptr); // 解放後は len == 0
+}

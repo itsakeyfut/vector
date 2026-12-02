@@ -51,6 +51,10 @@ typedef struct Vector {
 // elem は vec 自身のバッファ内を指してはならない。
 [[nodiscard]] VECTOR_API VectorError vector_set(Vector *vec, size_t i, const void *elem);
 
+// i 番目の要素のポインタを返す。i >= len なら nullptr。
+// 返したポインタは、容量が変わる操作（push / reserve など）で無効になる。
+[[nodiscard]] VECTOR_API void *vector_at(Vector *vec, size_t i);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 

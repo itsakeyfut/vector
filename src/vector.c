@@ -128,6 +128,13 @@ VectorError vector_set(Vector *vec, size_t i, const void *elem) {
     return VECTOR_OK;
 }
 
+void *vector_at(Vector *vec, size_t i) {
+    if (vec == nullptr || i >= vec->len) {
+        return nullptr;
+    }
+    return element_ptr(vec, i);
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 
