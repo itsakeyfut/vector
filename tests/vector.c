@@ -259,3 +259,38 @@ cuno_test(at_returns_null_out_of_bounds) {
 
     cuno_check_eq(vector_at(&vec, 0), nullptr); // 解放後は len == 0
 }
+
+cuno_test(pop_removes_last_element) {
+    Vector vec;
+    make_ints(&vec, 3);
+    size_t cap = vec.cap;
+
+    int out = -1;
+    cuno_require_eq(vector_pop(&vec, &out), VECTOR_OK);
+    cuno_check_eq(out, 2);
+    cuno_check_eq(vec.len, 2);
+    cuno_check_eq(vec.cap, cap); // 容量は変えない
+
+    cuno_require_eq(vector_pop(&vec, &out), VECTOR_OK);
+    cuno_check_eq(out, 1);
+    vector_free(&vec);
+}
+
+cuno_test(pop_with_null_out_discards) {
+    Vector vec;
+    make_ints(&vec, 2);
+    cuno_require_eq(vector_pop(&vec, nullptr), VECTOR_OK);
+    cuno_check_eq(vec.len, 1);
+    vector_free(&vec);
+}
+
+cuno_test(pop_empty_returns_error) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(int), 4), VECTOR_OK);
+    int out = -1;
+    cuno_check_eq(vector_pop(&vec, &out), VECTOR_ERR_EMPTY);
+    cuno_check_eq(out, -1);
+    cuno_check_eq(vec.len, 0);
+    cuno_check_eq(vector_pop(nullptr, &out), VECTOR_ERR_INVALID);
+    vector_free(&vec);
+}

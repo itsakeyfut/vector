@@ -135,6 +135,20 @@ void *vector_at(Vector *vec, size_t i) {
     return element_ptr(vec, i);
 }
 
+VectorError vector_pop(Vector *vec, void *out) {
+    if (vec == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (vec->len == 0) {
+        return VECTOR_ERR_EMPTY;
+    }
+    vec->len--;
+    if (out != nullptr) {
+        memcpy(out, element_ptr(vec, vec->len), vec->elem_size);
+    }
+    return VECTOR_OK;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 

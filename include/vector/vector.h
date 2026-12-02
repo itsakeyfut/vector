@@ -17,6 +17,8 @@ typedef enum VectorError {
     VECTOR_ERR_INVALID,
     // 添字が範囲外のとき（i >= len）
     VECTOR_ERR_OUT_OF_BOUNDS,
+    // 空の配列から取り出そうとしたとき
+    VECTOR_ERR_EMPTY,
 } VectorError;
 
 typedef struct Vector {
@@ -54,6 +56,10 @@ typedef struct Vector {
 // i 番目の要素のポインタを返す。i >= len なら nullptr。
 // 返したポインタは、容量が変わる操作（push / reserve など）で無効になる。
 [[nodiscard]] VECTOR_API void *vector_at(Vector *vec, size_t i);
+
+// 末尾の要素を取り除き、out が nullptr でなければそこにコピーする。
+// 空なら VECTOR_ERR_EMPTY。容量は変えない。
+[[nodiscard]] VECTOR_API VectorError vector_pop(Vector *vec, void *out);
 
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
