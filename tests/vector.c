@@ -47,3 +47,33 @@ cuno_test(free_twice_is_safe) {
     vector_free(&vec);
     vector_free(&vec); // 二重解放にならない
 }
+
+cuno_test(reserve_grows_to_exact_capacity) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
+    cuno_require_eq(vector_reserve(&vec, 10), VECTOR_OK);
+    cuno_check_eq(vec.cap, 10);
+    cuno_check_eq(vec.len, 0);
+    cuno_check_ne(vec.data, nullptr);
+    vector_free(&vec);
+}
+
+cuno_test(reserve_smaller_than_capacity_does_nothing) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(int), 8), VECTOR_OK);
+    const unsigned char *before = vec.data;
+
+    cuno_require_eq(vector_reserve(&vec, 4), VECTOR_OK);
+    cuno_check_eq(vec.cap, 8);
+    cuno_check_eq(vec.data, before);
+    vector_free(&vec);
+}
+
+cuno_test(reserve_overflow_leaves_vector_unchanged) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(double), 0), VECTOR_OK);
+    cuno_check_eq(vector_reserve(&vec, SIZE_MAX), VECTOR_ERR_OVERFLOW);
+    cuno_check_eq(vec.data, nullptr);
+    cuno_check_eq(vec.cap, 0);
+    vector_free(&vec);
+}

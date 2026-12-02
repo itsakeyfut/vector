@@ -32,6 +32,10 @@ typedef struct Vector {
 // 失敗した場合も *vec は空の状態になっているので、vector_free() で解放できる。
 [[nodiscard]] VECTOR_API VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap);
 
+// 容量を少なくとも min_cap 要素分にする。すでに足りていれば何もしない。
+// 失敗した場合、*vec は変更されない。
+[[nodiscard]] VECTOR_API VectorError vector_reserve(Vector *vec, size_t min_cap);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 
