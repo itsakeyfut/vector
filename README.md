@@ -11,12 +11,29 @@
 例えば、Zig だと文字列でテスト名・テスト内容を記述できる。
 
 ```zig
-test "vector_push_elem_with_no_memory" {
+test "vector push elem with no memory" {
     ...
 }
 ```
 
-つまり、テスト名でなくても、テストの内容を自由な文字列で記述できるため見やすい
+Zig だとテスト名でなくても、テストの内容を自由な文字で記述ができる。
+一方で、cuno だとアンダースコアを付ける必要がある。
+
+```c
+cuno_test(vector_push_elem_with_no_memory) {
+    ...
+}
+```
+
+テスト名が白文字になるので、他の構文でも白文字になる場合があり、絶妙に見づらい。
+文字列にすれば橙色になるし、自由な文字列を使えるので見やすくなる。
+
+expected:
+```c
+cuno_test("vector push elem with no memory 🧠") {
+    ...
+}
+```
 
 ### cuno lint --fix が動作しなかった
 
