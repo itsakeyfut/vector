@@ -40,7 +40,7 @@ VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap) {
         return VECTOR_ERR_INVALID;
     }
 
-    *vec = (Vector){ .elem_size = elem_size };
+    *vec = (Vector){.elem_size = elem_size};
 
     if (initial_cap == 0) {
         return VECTOR_OK;
@@ -105,7 +105,7 @@ VectorError vector_push(Vector *vec, const void *elem) {
 #include <cuno/test.h>
 
 cuno_test(next_capacity_starts_at_minimum) {
-    cuno_check_eq(next_capacity(0,1), MIN_CAPACITY);
+    cuno_check_eq(next_capacity(0, 1), MIN_CAPACITY);
     cuno_check_eq(next_capacity(1, 2), MIN_CAPACITY);
 }
 

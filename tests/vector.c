@@ -135,7 +135,7 @@ cuno_test(push_copies_structs) {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(Point), 0), VECTOR_OK);
 
-    Point p = { .x = 1, .y = 2.5 };
+    Point p = {.x = 1, .y = 2.5};
     cuno_require_eq(vector_push(&vec, &p), VECTOR_OK);
     p.x = 99; // 元を書き換えても、配列の中はコピーなので影響しない
 
