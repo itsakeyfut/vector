@@ -36,6 +36,11 @@ typedef struct Vector {
 // 失敗した場合、*vec は変更されない。
 [[nodiscard]] VECTOR_API VectorError vector_reserve(Vector *vec, size_t min_cap);
 
+// elem が指す elem_size バイトを末尾にコピーする。容量が足りなければ拡張する。
+// elem は vec 自身のバッファ内を指してはならない（拡張で無効になりうるため）。
+// 失敗した場合、*vec は変更されない。
+[[nodiscard]] VECTOR_API VectorError vector_push(Vector *vec, const void *elem);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 

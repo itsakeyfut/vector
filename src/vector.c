@@ -1,7 +1,23 @@
 #include <vector/vector.h>
 
 #include <stdckdint.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
+
+// 最初に確保するときの最小容量
+static constexpr size_t MIN_CAPACITY = 4;
+
+// 少なくとも required 要素が入る次の要領を返す。
+// 基本は現在の2倍。2倍が足りなければ required、小さすぎれば MIN_CAPACITY。
+static size_t next_capacity(size_t cap, size_t required) {
+    size_t doubled;
+    if (ckd_mul(&doubled, cap, (size_t)2)) {
+        doubled = SIZE_MAX; // 2倍が溢れるなら上限で頭打ち
+    }
+    size_t next = doubled > required ? doubled : required;
+    return next < MIN_CAPACITY ? MIN_CAPACITY : next;
+}
 
 static VectorError set_capacity(Vector *vec, size_t new_cap) {
     size_t bytes;
@@ -62,3 +78,48 @@ VectorError vector_reserve(Vector *vec, size_t min_cap) {
     }
     return set_capacity(vec, min_cap);
 }
+
+VectorError vector_push(Vector *vec, const void *elem) {
+    if (vec == nullptr || vec->elem_size == 0 || elem == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+
+    if (vec->len == vec->cap) {
+        size_t required;
+        if (ckd_add(&required, vec->len, (size_t)1)) {
+            return VECTOR_ERR_OVERFLOW;
+        }
+        VectorError err = set_capacity(vec, next_capacity(vec->cap, required));
+        if (err != VECTOR_OK) {
+            return err;
+        }
+    }
+
+    // len < cap なので、len * elem_size は確保済みのバイト数より小さく溢れない。
+    memcpy(vec->data + vec->len * vec->elem_size, elem, vec->elem_size);
+    vec->len++;
+    return VECTOR_OK;
+}
+
+#ifdef CUNO_TEST
+#include <cuno/test.h>
+
+cuno_test(next_capacity_starts_at_minimum) {
+    cuno_check_eq(next_capacity(0,1), MIN_CAPACITY);
+    cuno_check_eq(next_capacity(1, 2), MIN_CAPACITY);
+}
+
+cuno_test(next_capacity_doubles) {
+    cuno_check_eq(next_capacity(4, 5), 8);
+    cuno_check_eq(next_capacity(8, 9), 16);
+}
+
+cuno_test(next_capacity_uses_required_when_doubling_is_not_enough) {
+    cuno_check_eq(next_capacity(4, 100), 100);
+}
+
+cuno_test(next_capacity_saturates_instead_of_overflowing) {
+    size_t half = SIZE_MAX / 2 + 1;
+    cuno_check_eq(next_capacity(half, half + 1), SIZE_MAX);
+}
+#endif
