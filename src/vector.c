@@ -8,6 +8,11 @@
 // 最初に確保するときの最小容量
 static constexpr size_t MIN_CAPACITY = 4;
 
+// i 番目の要素の先頭アドレスを返す。呼び出し側が i < cap を保証すること。
+static unsigned char *element_ptr(const Vector *vec, size_t i) {
+    return vec->data + i * vec->elem_size;
+}
+
 // 少なくとも required 要素が入る次の要領を返す。
 // 基本は現在の2倍。2倍が足りなければ required、小さすぎれば MIN_CAPACITY。
 static size_t next_capacity(size_t cap, size_t required) {
@@ -96,7 +101,7 @@ VectorError vector_push(Vector *vec, const void *elem) {
     }
 
     // len < cap なので、len * elem_size は確保済みのバイト数より小さく溢れない。
-    memcpy(vec->data + vec->len * vec->elem_size, elem, vec->elem_size);
+    memcpy(element_ptr(vec, vec->len), elem, vec->elem_size);
     vec->len++;
     return VECTOR_OK;
 }
