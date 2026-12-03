@@ -67,6 +67,11 @@ typedef struct Vector {
 // 失敗した場合、*vec は変更されない。
 [[nodiscard]] VECTOR_API VectorError vector_insert(Vector *vec, size_t i, const void *elem);
 
+// i 番目の要素を取り除き、後ろの要素を 1 つ前へ詰める。O(len - i)。
+// out が nullptr でなければ、取り除いた要素をそこにコピーする。
+// i >= len なら VECTOR_ERR_OUT_OF_BOUNDS。
+[[nodiscard]] VECTOR_API VectorError vector_remove(Vector *vec, size_t i, void *out);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 

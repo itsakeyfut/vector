@@ -306,9 +306,9 @@ static void check_ints_impl(const Vector *vec, const int *expected, size_t n) {
 }
 
 // CHECK_INTS(&vec, 1, 2, 3) のように期待値を並べて書けるようにする
-#define CHECK_INTS(vec, ...)                                     \
-    check_ints_impl((vec), (const int[]){ __VA_ARGS__ },         \
-                    sizeof((const int[]){ __VA_ARGS__ }) / sizeof(int))
+#define CHECK_INTS(vec, ...)                                                                       \
+    check_ints_impl((vec), (const int[]){__VA_ARGS__},                                             \
+                    sizeof((const int[]){__VA_ARGS__}) / sizeof(int))
 
 cuno_test(insert_at_front_shifts_elements) {
     Vector vec;
@@ -366,5 +366,36 @@ cuno_test(insert_past_len_is_rejected) {
     cuno_check_eq(vector_insert(&vec, 0, nullptr), VECTOR_ERR_INVALID);
     cuno_check_eq(vector_insert(nullptr, 0, &value), VECTOR_ERR_INVALID);
     CHECK_INTS(&vec, 0, 1, 2); // 変更されていない
+    vector_free(&vec);
+}
+
+cuno_test(remove_from_middle_closes_gap) {
+    Vector vec;
+    make_ints(&vec, 5);
+    int out = -1;
+    cuno_require_eq(vector_remove(&vec, 1, &out), VECTOR_OK);
+    cuno_check_eq(out, 1);
+    CHECK_INTS(&vec, 0, 2, 3, 4);
+    vector_free(&vec);
+}
+
+cuno_test(remove_first_and_last) {
+    Vector vec;
+    make_ints(&vec, 4);
+    cuno_require_eq(vector_remove(&vec, 0, nullptr), VECTOR_OK);
+    CHECK_INTS(&vec, 1, 2, 3);
+    cuno_require_eq(vector_remove(&vec, 2, nullptr), VECTOR_OK);
+    CHECK_INTS(&vec, 1, 2);
+    vector_free(&vec);
+}
+
+cuno_test(remove_out_of_bounds_is_rejected) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int out = -1;
+    cuno_check_eq(vector_remove(&vec, 3, &out), VECTOR_ERR_OUT_OF_BOUNDS);
+    cuno_check_eq(out, -1);
+    cuno_check_eq(vector_remove(nullptr, 0, &out), VECTOR_ERR_INVALID);
+    CHECK_INTS(&vec, 0, 1, 2);
     vector_free(&vec);
 }

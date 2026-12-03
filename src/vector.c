@@ -176,6 +176,23 @@ VectorError vector_insert(Vector *vec, size_t i, const void *elem) {
     return VECTOR_OK;
 }
 
+VectorError vector_remove(Vector *vec, size_t i, void *out) {
+    if (vec == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (i >= vec->len) {
+        return VECTOR_ERR_OUT_OF_BOUNDS;
+    }
+
+    if (out != nullptr) {
+        memcpy(out, element_ptr(vec, i), vec->elem_size);
+    }
+    // [i + 1, len) を [i, len - 1) へ詰める。こちらも重なるので memmove。
+    memmove(element_ptr(vec, i), element_ptr(vec, i + 1), (vec->len - i - 1) * vec->elem_size);
+    vec->len--;
+    return VECTOR_OK;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 
