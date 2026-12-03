@@ -193,6 +193,25 @@ VectorError vector_remove(Vector *vec, size_t i, void *out) {
     return VECTOR_OK;
 }
 
+VectorError vector_swap_remove(Vector *vec, size_t i, void *out) {
+    if (vec == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (i >= vec->len) {
+        return VECTOR_ERR_OUT_OF_BOUNDS;
+    }
+
+    if (out != nullptr) {
+        memcpy(out, element_ptr(vec, i), vec->elem_size);
+    }
+    size_t last = vec->len - 1;
+    if (i != last) { // i == last のとき memcpy の移動元と移動先が同じになり未定義動作
+        memcpy(element_ptr(vec, i), element_ptr(vec, last), vec->elem_size);
+    }
+    vec->len--;
+    return VECTOR_OK;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 

@@ -399,3 +399,32 @@ cuno_test(remove_out_of_bounds_is_rejected) {
     CHECK_INTS(&vec, 0, 1, 2);
     vector_free(&vec);
 }
+
+cuno_test(swap_remove_moves_last_into_hole) {
+    Vector vec;
+    make_ints(&vec, 5);
+    int out = -1;
+    cuno_require_eq(vector_swap_remove(&vec, 1, &out), VECTOR_OK);
+    cuno_check_eq(out, 1);
+    CHECK_INTS(&vec, 0, 4, 2, 3); // 順序は保たれない
+    vector_free(&vec);
+}
+
+cuno_test(swap_remove_last_element) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int out = -1;
+    cuno_require_eq(vector_swap_remove(&vec, 2, &out), VECTOR_OK);
+    cuno_check_eq(out, 2);
+    CHECK_INTS(&vec, 0, 1);
+    vector_free(&vec);
+}
+
+cuno_test(swap_remove_out_of_bounds_is_rejected) {
+    Vector vec;
+    make_ints(&vec, 3);
+    cuno_check_eq(vector_swap_remove(&vec, 3, nullptr), VECTOR_ERR_OUT_OF_BOUNDS);
+    cuno_check_eq(vector_swap_remove(nullptr, 0, nullptr), VECTOR_ERR_INVALID);
+    CHECK_INTS(&vec, 0, 1, 2);
+    vector_free(&vec);
+}

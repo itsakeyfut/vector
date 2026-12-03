@@ -72,6 +72,10 @@ typedef struct Vector {
 // i >= len なら VECTOR_ERR_OUT_OF_BOUNDS。
 [[nodiscard]] VECTOR_API VectorError vector_remove(Vector *vec, size_t i, void *out);
 
+// i 番目の要素を取り除き、空いた位置に末尾の要素を返す。O(1) だが順序は保たれない。
+// out と範囲外の扱いは vector_remove と同じ。
+[[nodiscard]] VECTOR_API VectorError vector_swap_remove(Vector *vec, size_t i, void *out);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 
