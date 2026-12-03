@@ -40,6 +40,19 @@ static VectorError set_capacity(Vector *vec, size_t new_cap) {
     return VECTOR_OK;
 }
 
+// 少なくとも1要素を追加できるようにする。すでに空きがあれば何もしない。
+// 失敗した場合、*vec は変更されない。
+static VectorError grow_for_one(Vector *vec) {
+    if (vec->len < vec->cap) {
+        return VECTOR_OK;
+    }
+    size_t required;
+    if (ckd_add(&required, vec->len, (size_t)1)) {
+        return VECTOR_ERR_OVERFLOW;
+    }
+    return set_capacity(vec, next_capacity(vec->cap, required));
+}
+
 VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap) {
     if (vec == nullptr || elem_size == 0) {
         return VECTOR_ERR_INVALID;
@@ -89,15 +102,9 @@ VectorError vector_push(Vector *vec, const void *elem) {
         return VECTOR_ERR_INVALID;
     }
 
-    if (vec->len == vec->cap) {
-        size_t required;
-        if (ckd_add(&required, vec->len, (size_t)1)) {
-            return VECTOR_ERR_OVERFLOW;
-        }
-        VectorError err = set_capacity(vec, next_capacity(vec->cap, required));
-        if (err != VECTOR_OK) {
-            return err;
-        }
+    VectorError err = grow_for_one(vec);
+    if (err != VECTOR_OK) {
+        return err;
     }
 
     // len < cap なので、len * elem_size は確保済みのバイト数より小さく溢れない。
