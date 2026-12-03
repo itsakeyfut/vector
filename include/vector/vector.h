@@ -61,6 +61,12 @@ typedef struct Vector {
 // 空なら VECTOR_ERR_EMPTY。容量は変えない。
 [[nodiscard]] VECTOR_API VectorError vector_pop(Vector *vec, void *out);
 
+// i 番目の位置に elem を挿入し、i 以降の要素を 1 つ後ろずらす。O(len - 1)。
+// i == len なら末尾への追加と同じ。i > len なら VECTOR_ERR_OUT_OF_BOUNDS。
+// elem は vec 自身のバッファ内を指してはならない。
+// 失敗した場合、*vec は変更されない。
+[[nodiscard]] VECTOR_API VectorError vector_insert(Vector *vec, size_t i, const void *elem);
+
 // 確保したメモリを解放し、*vec を空の状態に戻す。何度呼んでも安全。
 VECTOR_API void vector_free(Vector *vec);
 

@@ -294,3 +294,77 @@ cuno_test(pop_empty_returns_error) {
     cuno_check_eq(vector_pop(nullptr, &out), VECTOR_ERR_INVALID);
     vector_free(&vec);
 }
+
+// vec の中身が期待した int の並びと一致するか確かめる
+static void check_ints_impl(const Vector *vec, const int *expected, size_t n) {
+    cuno_require_eq(vec->len, n);
+    for (size_t i = 0; i < n; i++) {
+        int out = -1;
+        cuno_require_eq(vector_get(vec, i, &out), VECTOR_OK);
+        cuno_check_eq(out, expected[i]);
+    }
+}
+
+// CHECK_INTS(&vec, 1, 2, 3) のように期待値を並べて書けるようにする
+#define CHECK_INTS(vec, ...)                                     \
+    check_ints_impl((vec), (const int[]){ __VA_ARGS__ },         \
+                    sizeof((const int[]){ __VA_ARGS__ }) / sizeof(int))
+
+cuno_test(insert_at_front_shifts_elements) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int value = 9;
+    cuno_require_eq(vector_insert(&vec, 0, &value), VECTOR_OK);
+    CHECK_INTS(&vec, 9, 0, 1, 2);
+    vector_free(&vec);
+}
+
+cuno_test(insert_in_middle) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int value = 9;
+    cuno_require_eq(vector_insert(&vec, 1, &value), VECTOR_OK);
+    CHECK_INTS(&vec, 0, 9, 1, 2);
+    vector_free(&vec);
+}
+
+cuno_test(insert_at_len_appends) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int value = 9;
+    cuno_require_eq(vector_insert(&vec, 3, &value), VECTOR_OK);
+    CHECK_INTS(&vec, 0, 1, 2, 9);
+    vector_free(&vec);
+}
+
+cuno_test(insert_into_empty_vector) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
+    int value = 9;
+    cuno_require_eq(vector_insert(&vec, 0, &value), VECTOR_OK);
+    CHECK_INTS(&vec, 9);
+    vector_free(&vec);
+}
+
+cuno_test(insert_grows_when_full) {
+    Vector vec;
+    make_ints(&vec, 4);
+    cuno_require_eq(vec.cap, 4); // ちょうど満杯
+
+    int value = 9;
+    cuno_require_eq(vector_insert(&vec, 2, &value), VECTOR_OK);
+    cuno_check_eq(vec.cap, 8);
+    CHECK_INTS(&vec, 0, 1, 9, 2, 3);
+    vector_free(&vec);
+}
+
+cuno_test(insert_past_len_is_rejected) {
+    Vector vec;
+    make_ints(&vec, 3);
+    int value = 9;
+    cuno_check_eq(vector_insert(&vec, 4, &value), VECTOR_ERR_OUT_OF_BOUNDS);
+    cuno_check_eq(vector_insert(&vec, 0, nullptr), VECTOR_ERR_INVALID);
+    cuno_check_eq(vector_insert(nullptr, 0, &value), VECTOR_ERR_INVALID);
+    CHECK_INTS(&vec, 0, 1, 2); // 変更されていない
+    vector_free(&vec);
+}

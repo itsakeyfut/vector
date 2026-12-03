@@ -156,6 +156,26 @@ VectorError vector_pop(Vector *vec, void *out) {
     return VECTOR_OK;
 }
 
+VectorError vector_insert(Vector *vec, size_t i, const void *elem) {
+    if (vec == nullptr || vec->elem_size == 0 || elem == nullptr) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (i > vec->len) { // i == len は末尾への追加として許す
+        return VECTOR_ERR_OUT_OF_BOUNDS;
+    }
+
+    VectorError err = grow_for_one(vec);
+    if (err != VECTOR_OK) {
+        return err;
+    }
+
+    // [i, len) を [i + 1, len + 1) へずらす。移動元と移動先が重なるので memmove。
+    memmove(element_ptr(vec, i + 1), element_ptr(vec, i), (vec->len - i) * vec->elem_size);
+    memcpy(element_ptr(vec, i), elem, vec->elem_size);
+    vec->len++;
+    return VECTOR_OK;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 
