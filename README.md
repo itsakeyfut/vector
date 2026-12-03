@@ -99,3 +99,48 @@ the test ended without reporting a result (exit code 0xC0000005)
 
 test result: FAILED. 28 passed; 2 failed; 0 skipped; finished in 0.20s
 ```
+
+### cuno_test の書き方がくどい気がする
+
+`#include <cuno/test.h>` で cuno をインクルードしているのに、`cuno_test()` や `cuno_check_eq` と cuno_ を付けるのがくどい
+
+```c
+cuno_test(clear_keeps_capacity) {
+    Vector vec;
+    make_ints(&vec, 5);
+    size_t cap = vec.cap;
+    const unsigned char *before = vec.data;
+
+    vector_clear(&vec);
+    cuno_check_eq(vec.len, 0);
+    cuno_check_eq(vec.cap, cap);
+    cuno_check_eq(vec.data, before);
+
+    int value = 7; // 確保済みの領域を再利用する
+    cuno_require_eq(vector_push(&vec, &value), VECTOR_OK);
+    cuno_check_eq(vec.data, before);
+    CHECK_INTS(&vec, 7);
+    vector_free(&vec);
+}
+```
+
+expected:
+```c
+test("clear keeps capacity") {
+    Vector vec;
+    make_ints(&vec, 5);
+    size_t cap = vec.cap;
+    const unsigned char *before = vec.data;
+
+    vector_clear(&vec);
+    check_eq(vec.len, 0);
+    check_eq(vec.cap, cap);
+    check_eq(vec.data, before);
+
+    int value = 7;
+    require_eq(vector_push(&vec, &value), VECTOR_OK);
+    check_eq(vec.data, before);
+    CHECK_INTS(&vec, 7);
+    vector_free(&vec);
+}
+```
