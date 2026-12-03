@@ -212,6 +212,13 @@ VectorError vector_swap_remove(Vector *vec, size_t i, void *out) {
     return VECTOR_OK;
 }
 
+void vector_clear(Vector *vec) {
+    if (vec == nullptr) {
+        return;
+    }
+    vec->len = 0;
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 

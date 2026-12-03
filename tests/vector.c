@@ -428,3 +428,25 @@ cuno_test(swap_remove_out_of_bounds_is_rejected) {
     CHECK_INTS(&vec, 0, 1, 2);
     vector_free(&vec);
 }
+
+cuno_test(clear_keeps_capacity) {
+    Vector vec;
+    make_ints(&vec, 5);
+    size_t cap = vec.cap;
+    const unsigned char *before = vec.data;
+
+    vector_clear(&vec);
+    cuno_check_eq(vec.len, 0);
+    cuno_check_eq(vec.cap, cap);
+    cuno_check_eq(vec.data, before);
+
+    int value = 7; // 確保済みの領域を再利用する
+    cuno_require_eq(vector_push(&vec, &value), VECTOR_OK);
+    cuno_check_eq(vec.data, before);
+    CHECK_INTS(&vec, 7);
+    vector_free(&vec);
+}
+
+cuno_test(clear_null_is_noop) {
+    vector_clear(nullptr); // クラッシュしない
+}
