@@ -3,6 +3,7 @@
 #include <cuno/test.h>
 
 #include <stdint.h>
+#include <string.h>
 
 #include <vector/vector.h>
 
@@ -495,4 +496,124 @@ cuno_test(shrink_to_fit_rejects_invalid_arguments) {
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     vector_free(&vec);
     cuno_check_eq(vector_shrink_to_fit(&vec), VECTOR_ERR_INVALID); // 解放後は使えない
+}
+
+cuno_test(works_with_one_byte_elements) {
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(char), 0), VECTOR_OK);
+    const char *text = "hello";
+    for (const char *c = text; *c != '\0'; c++) {
+        cuno_require_eq(vector_push(&vec, c), VECTOR_OK);
+    }
+    char x = 'X';
+    cuno_require_eq(vector_insert(&vec, 2, &x), VECTOR_OK);
+
+    char out = 0;
+    cuno_require_eq(vector_get(&vec, 2, &out), VECTOR_OK);
+    cuno_check_eq(out, 'X');
+    cuno_require_eq(vector_get(&vec, 5, &out), VECTOR_OK);
+    cuno_check_eq(out, 'o');
+    vector_free(&vec);
+}
+
+cuno_test(works_with_odd_sized_elements) {
+    // 3 バイトの要素：要素サイズが 2 の累乗やワード長でなくてもアドレス計算が正しいか
+    typedef struct Rgb {
+        unsigned char r, g, b;
+    } Rgb;
+    static_assert(sizeof(Rgb) == 3);
+
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(Rgb), 0), VECTOR_OK);
+    for (unsigned char i = 0; i < 10; i++) {
+        Rgb c = {i, (unsigned char)(i + 100), (unsigned char)(i + 200)};
+        cuno_require_eq(vector_push(&vec, &c), VECTOR_OK);
+    }
+    cuno_require_eq(vector_remove(&vec, 0, nullptr), VECTOR_OK);
+
+    Rgb out;
+    cuno_require_eq(vector_get(&vec, 8, &out), VECTOR_OK);
+    cuno_check_eq(out.r, 9);
+    cuno_check_eq(out.g, 109);
+    cuno_check_eq(out.b, 209);
+    vector_free(&vec);
+}
+
+// 決定的な疑似乱数（線形合同法）。テストの再現性のため、シードは固定する。
+static uint32_t next_random(uint32_t *state) {
+    *state = *state * 1664525u + 1013904223u; // 符号なしの溢れは定義された動作（剰余で折り返す）
+    return *state >> 8;                       // 下位ビットは周期が短いので捨てる
+}
+
+cuno_test(random_operations_match_reference_model) {
+    // 単純な固定長配列を「正解の模型」として、同じ操作を両方に加えて比べる
+    enum { MODEL_CAP = 256, STEPS = 2000 };
+    int model[MODEL_CAP];
+    size_t model_len = 0;
+
+    Vector vec;
+    cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
+    uint32_t seed = 12345;
+
+    for (int step = 0; step < STEPS; step++) {
+        uint32_t r = next_random(&seed);
+        int value = (int)(r % 1000);
+
+        // 追加系を多めにして、配列が十分に伸びる（何度も再確保が起きる）ようにする
+        switch (r % 8) {
+        case 0:
+        case 1:
+        case 2: // push
+            if (model_len < MODEL_CAP) {
+                cuno_require_eq(vector_push(&vec, &value), VECTOR_OK);
+                model[model_len++] = value;
+            }
+            break;
+        case 3: // pop
+            if (model_len > 0) {
+                int out = -1;
+                cuno_require_eq(vector_pop(&vec, &out), VECTOR_OK);
+                cuno_require_eq(out, model[--model_len]);
+            }
+            break;
+        case 4:
+        case 5: { // insert（位置は [0, len]）
+            if (model_len < MODEL_CAP) {
+                size_t i = next_random(&seed) % (model_len + 1);
+                cuno_require_eq(vector_insert(&vec, i, &value), VECTOR_OK);
+                memmove(&model[i + 1], &model[i], (model_len - i) * sizeof(int));
+                model[i] = value;
+                model_len++;
+            }
+            break;
+        }
+        case 6: { // remove（位置は [0, len)）
+            if (model_len > 0) {
+                size_t i = next_random(&seed) % model_len;
+                int out = -1;
+                cuno_require_eq(vector_remove(&vec, i, &out), VECTOR_OK);
+                cuno_require_eq(out, model[i]);
+                memmove(&model[i], &model[i + 1], (model_len - i - 1) * sizeof(int));
+                model_len--;
+            }
+            break;
+        }
+        case 7: { // swap_remove
+            if (model_len > 0) {
+                size_t i = next_random(&seed) % model_len;
+                int out = -1;
+                cuno_require_eq(vector_swap_remove(&vec, i, &out), VECTOR_OK);
+                cuno_require_eq(out, model[i]);
+                model[i] = model[model_len - 1];
+                model_len--;
+            }
+            break;
+        }
+        default:
+            break;
+        }
+
+        check_ints_impl(&vec, model, model_len);
+    }
+    vector_free(&vec);
 }
