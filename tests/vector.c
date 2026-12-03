@@ -450,3 +450,49 @@ cuno_test(clear_keeps_capacity) {
 cuno_test(clear_null_is_noop) {
     vector_clear(nullptr); // クラッシュしない
 }
+
+cuno_test(shrink_to_fit_releases_unused_capacity) {
+    Vector vec;
+    make_ints(&vec, 5);
+    cuno_require_eq(vec.cap, 8);
+
+    cuno_require_eq(vector_shrink_to_fit(&vec), VECTOR_OK);
+    cuno_check_eq(vec.cap, 5);
+    CHECK_INTS(&vec, 0, 1, 2, 3, 4); // 中身は保たれる
+    vector_free(&vec);
+}
+
+cuno_test(shrink_to_fit_when_full_keeps_buffer) {
+    Vector vec;
+    make_ints(&vec, 4);
+    cuno_require_eq(vec.cap, 4);
+    const unsigned char *before = vec.data;
+
+    cuno_require_eq(vector_shrink_to_fit(&vec), VECTOR_OK);
+    cuno_check_eq(vec.cap, 4);
+    cuno_check_eq(vec.data, before); // 何もしない
+    vector_free(&vec);
+}
+
+cuno_test(shrink_to_fit_on_empty_frees_buffer) {
+    Vector vec;
+    make_ints(&vec, 5);
+    vector_clear(&vec);
+
+    cuno_require_eq(vector_shrink_to_fit(&vec), VECTOR_OK);
+    cuno_check_eq(vec.cap, 0);
+    cuno_check_eq(vec.data, nullptr);
+
+    int value = 7; // 解放後も、遅延確保と同じ状態なので使い続けられる
+    cuno_require_eq(vector_push(&vec, &value), VECTOR_OK);
+    CHECK_INTS(&vec, 7);
+    vector_free(&vec);
+}
+
+cuno_test(shrink_to_fit_rejects_invalid_arguments) {
+    Vector vec;
+    cuno_check_eq(vector_shrink_to_fit(nullptr), VECTOR_ERR_INVALID);
+    cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
+    vector_free(&vec);
+    cuno_check_eq(vector_shrink_to_fit(&vec), VECTOR_ERR_INVALID); // 解放後は使えない
+}

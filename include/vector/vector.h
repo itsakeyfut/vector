@@ -76,6 +76,10 @@ typedef struct Vector {
 // out と範囲外の扱いは vector_remove と同じ。
 [[nodiscard]] VECTOR_API VectorError vector_swap_remove(Vector *vec, size_t i, void *out);
 
+// 容量を len まで縮め、使っていないメモリを解放する。len == 0 ならバッファごと解放する。
+// 失敗した場合、*vec は変更されない。
+[[nodiscard]] VECTOR_API VectorError vector_shrink_to_fit(Vector *vec);
+
 // すべての要素を取り除く（len = 0）。容量は保持し、メモリは解放しない。
 VECTOR_API void vector_clear(Vector *vec);
 

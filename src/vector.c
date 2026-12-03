@@ -219,6 +219,23 @@ void vector_clear(Vector *vec) {
     vec->len = 0;
 }
 
+VectorError vector_shrink_to_fit(Vector *vec) {
+    if (vec == nullptr || vec->elem_size == 0) {
+        return VECTOR_ERR_INVALID;
+    }
+    if (vec->len == vec->cap) {
+        return VECTOR_OK;
+    }
+    if (vec->len == 0) {
+        // realloc(p, 0) は C23 で未定義動作なので、明示的に free する
+        free(vec->data);
+        vec->data = nullptr;
+        vec->cap = 0;
+        return VECTOR_OK;
+    }
+    return set_capacity(vec, vec->len);
+}
+
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 
