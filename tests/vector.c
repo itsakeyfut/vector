@@ -7,7 +7,7 @@
 
 #include <vector/vector.h>
 
-cuno_test(init_with_zero_capacity_allocates_nothing) {
+cuno_test("init with zero capacity allocates nothing") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     cuno_check_eq(vec.data, nullptr);
@@ -17,7 +17,7 @@ cuno_test(init_with_zero_capacity_allocates_nothing) {
     vector_free(&vec);
 }
 
-cuno_test(init_with_capacity_allocates) {
+cuno_test("init with capacity allocates") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 8), VECTOR_OK);
     cuno_check_ne(vec.data, nullptr);
@@ -29,27 +29,27 @@ cuno_test(init_with_capacity_allocates) {
     cuno_check_eq(vec.cap, 0);
 }
 
-cuno_test(init_rejects_invalid_arguments) {
+cuno_test("init rejects invalid arguments") {
     Vector vec;
     cuno_check_eq(vector_init(&vec, 0, 4), VECTOR_ERR_INVALID);
     cuno_check_eq(vector_init(nullptr, sizeof(int), 4), VECTOR_ERR_INVALID);
 }
 
-cuno_test(init_detects_overflow) {
+cuno_test("init detects overflow") {
     Vector vec;
     cuno_check_eq(vector_init(&vec, 2, SIZE_MAX), VECTOR_ERR_OVERFLOW);
     cuno_check_eq(vec.data, nullptr); // 失敗しても空の状態
     vector_free(&vec);
 }
 
-cuno_test(free_twice_is_safe) {
+cuno_test("free twice is safe") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 4), VECTOR_OK);
     vector_free(&vec);
     vector_free(&vec); // 二重解放にならない
 }
 
-cuno_test(reserve_grows_to_exact_capacity) {
+cuno_test("reserve grows to exact capacity") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     cuno_require_eq(vector_reserve(&vec, 10), VECTOR_OK);
@@ -59,7 +59,7 @@ cuno_test(reserve_grows_to_exact_capacity) {
     vector_free(&vec);
 }
 
-cuno_test(reserve_smaller_than_capacity_does_nothing) {
+cuno_test("reserve smaller than capacity does nothing") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 8), VECTOR_OK);
     const unsigned char *before = vec.data;
@@ -70,7 +70,7 @@ cuno_test(reserve_smaller_than_capacity_does_nothing) {
     vector_free(&vec);
 }
 
-cuno_test(reserve_overflow_leaves_vector_unchanged) {
+cuno_test("reserve overflow leaves vector unchanged") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(double), 0), VECTOR_OK);
     cuno_check_eq(vector_reserve(&vec, SIZE_MAX), VECTOR_ERR_OVERFLOW);
@@ -79,7 +79,7 @@ cuno_test(reserve_overflow_leaves_vector_unchanged) {
     vector_free(&vec);
 }
 
-cuno_test(push_appends_in_order) {
+cuno_test("push appends in order") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
 
@@ -97,7 +97,7 @@ cuno_test(push_appends_in_order) {
     vector_free(&vec);
 }
 
-cuno_test(push_grows_capacity_by_doubling) {
+cuno_test("push grows capacity by doubling") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     int x = 0;
@@ -115,7 +115,7 @@ cuno_test(push_grows_capacity_by_doubling) {
     vector_free(&vec);
 }
 
-cuno_test(push_within_capacity_keeps_buffer) {
+cuno_test("push within capacity keeps buffer") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 8), VECTOR_OK);
     const unsigned char *before = vec.data;
@@ -127,7 +127,7 @@ cuno_test(push_within_capacity_keeps_buffer) {
     vector_free(&vec);
 }
 
-cuno_test(push_copies_structs) {
+cuno_test("push copies structs") {
     typedef struct Point {
         int x;
         double y;
@@ -146,7 +146,7 @@ cuno_test(push_copies_structs) {
     vector_free(&vec);
 }
 
-cuno_test(push_rejects_invalid_arguments) {
+cuno_test("push rejects invalid arguments") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     int x = 1;
@@ -157,7 +157,7 @@ cuno_test(push_rejects_invalid_arguments) {
     cuno_check_eq(vector_push(&vec, &x), VECTOR_ERR_INVALID); // 解放後は使えない
 }
 
-cuno_test(reserve_keeps_existing_elements) {
+cuno_test("reserve keeps existing elements") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     for (int i = 0; i < 3; i++) {
@@ -180,7 +180,7 @@ static void make_ints(Vector *vec, int n) {
     }
 }
 
-cuno_test(get_copies_element) {
+cuno_test("get copies element") {
     Vector vec;
     make_ints(&vec, 3);
 
@@ -192,7 +192,7 @@ cuno_test(get_copies_element) {
     vector_free(&vec);
 }
 
-cuno_test(get_rejects_index_at_len) {
+cuno_test("get rejects index at len") {
     Vector vec;
     make_ints(&vec, 3);
     cuno_require_eq(vector_reserve(&vec, 10), VECTOR_OK); // cap は 10 でも
@@ -204,7 +204,7 @@ cuno_test(get_rejects_index_at_len) {
     vector_free(&vec);
 }
 
-cuno_test(get_rejects_invalid_arguments) {
+cuno_test("get rejects invalid arguments") {
     Vector vec;
     make_ints(&vec, 1);
     int out;
@@ -213,7 +213,7 @@ cuno_test(get_rejects_invalid_arguments) {
     vector_free(&vec);
 }
 
-cuno_test(set_overwrites_element) {
+cuno_test("set overwrites element") {
     Vector vec;
     make_ints(&vec, 3);
 
@@ -227,7 +227,7 @@ cuno_test(set_overwrites_element) {
     vector_free(&vec);
 }
 
-cuno_test(set_rejects_index_at_len) {
+cuno_test("set rejects index at len") {
     Vector vec;
     make_ints(&vec, 3);
     int value = 42;
@@ -236,7 +236,7 @@ cuno_test(set_rejects_index_at_len) {
     vector_free(&vec);
 }
 
-cuno_test(at_points_into_the_buffer) {
+cuno_test("at points into the buffer") {
     Vector vec;
     make_ints(&vec, 3);
 
@@ -251,7 +251,7 @@ cuno_test(at_points_into_the_buffer) {
     vector_free(&vec);
 }
 
-cuno_test(at_returns_null_out_of_bounds) {
+cuno_test("at returns null out of bounds") {
     Vector vec;
     make_ints(&vec, 3);
     cuno_check_eq(vector_at(&vec, 3), nullptr);
@@ -261,7 +261,7 @@ cuno_test(at_returns_null_out_of_bounds) {
     cuno_check_eq(vector_at(&vec, 0), nullptr); // 解放後は len == 0
 }
 
-cuno_test(pop_removes_last_element) {
+cuno_test("pop removes last element") {
     Vector vec;
     make_ints(&vec, 3);
     size_t cap = vec.cap;
@@ -277,7 +277,7 @@ cuno_test(pop_removes_last_element) {
     vector_free(&vec);
 }
 
-cuno_test(pop_with_null_out_discards) {
+cuno_test("pop with null out discards") {
     Vector vec;
     make_ints(&vec, 2);
     cuno_require_eq(vector_pop(&vec, nullptr), VECTOR_OK);
@@ -285,7 +285,7 @@ cuno_test(pop_with_null_out_discards) {
     vector_free(&vec);
 }
 
-cuno_test(pop_empty_returns_error) {
+cuno_test("pop empty returns error") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 4), VECTOR_OK);
     int out = -1;
@@ -311,7 +311,7 @@ static void check_ints_impl(const Vector *vec, const int *expected, size_t n) {
     check_ints_impl((vec), (const int[]){__VA_ARGS__},                                             \
                     sizeof((const int[]){__VA_ARGS__}) / sizeof(int))
 
-cuno_test(insert_at_front_shifts_elements) {
+cuno_test("insert at front shifts elements") {
     Vector vec;
     make_ints(&vec, 3);
     int value = 9;
@@ -320,7 +320,7 @@ cuno_test(insert_at_front_shifts_elements) {
     vector_free(&vec);
 }
 
-cuno_test(insert_in_middle) {
+cuno_test("insert in middle") {
     Vector vec;
     make_ints(&vec, 3);
     int value = 9;
@@ -329,7 +329,7 @@ cuno_test(insert_in_middle) {
     vector_free(&vec);
 }
 
-cuno_test(insert_at_len_appends) {
+cuno_test("insert at len appends") {
     Vector vec;
     make_ints(&vec, 3);
     int value = 9;
@@ -338,7 +338,7 @@ cuno_test(insert_at_len_appends) {
     vector_free(&vec);
 }
 
-cuno_test(insert_into_empty_vector) {
+cuno_test("insert into empty vector") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
     int value = 9;
@@ -347,7 +347,7 @@ cuno_test(insert_into_empty_vector) {
     vector_free(&vec);
 }
 
-cuno_test(insert_grows_when_full) {
+cuno_test("insert grows when full") {
     Vector vec;
     make_ints(&vec, 4);
     cuno_require_eq(vec.cap, 4); // ちょうど満杯
@@ -359,7 +359,7 @@ cuno_test(insert_grows_when_full) {
     vector_free(&vec);
 }
 
-cuno_test(insert_past_len_is_rejected) {
+cuno_test("insert past len is rejected") {
     Vector vec;
     make_ints(&vec, 3);
     int value = 9;
@@ -370,7 +370,7 @@ cuno_test(insert_past_len_is_rejected) {
     vector_free(&vec);
 }
 
-cuno_test(remove_from_middle_closes_gap) {
+cuno_test("remove from middle closes gap") {
     Vector vec;
     make_ints(&vec, 5);
     int out = -1;
@@ -380,7 +380,7 @@ cuno_test(remove_from_middle_closes_gap) {
     vector_free(&vec);
 }
 
-cuno_test(remove_first_and_last) {
+cuno_test("remove first and last") {
     Vector vec;
     make_ints(&vec, 4);
     cuno_require_eq(vector_remove(&vec, 0, nullptr), VECTOR_OK);
@@ -390,7 +390,7 @@ cuno_test(remove_first_and_last) {
     vector_free(&vec);
 }
 
-cuno_test(remove_out_of_bounds_is_rejected) {
+cuno_test("remove out of bounds is rejected") {
     Vector vec;
     make_ints(&vec, 3);
     int out = -1;
@@ -401,7 +401,7 @@ cuno_test(remove_out_of_bounds_is_rejected) {
     vector_free(&vec);
 }
 
-cuno_test(swap_remove_moves_last_into_hole) {
+cuno_test("swap remove moves last into hole") {
     Vector vec;
     make_ints(&vec, 5);
     int out = -1;
@@ -411,7 +411,7 @@ cuno_test(swap_remove_moves_last_into_hole) {
     vector_free(&vec);
 }
 
-cuno_test(swap_remove_last_element) {
+cuno_test("swap remove last element") {
     Vector vec;
     make_ints(&vec, 3);
     int out = -1;
@@ -421,7 +421,7 @@ cuno_test(swap_remove_last_element) {
     vector_free(&vec);
 }
 
-cuno_test(swap_remove_out_of_bounds_is_rejected) {
+cuno_test("swap remove out of bounds is rejected") {
     Vector vec;
     make_ints(&vec, 3);
     cuno_check_eq(vector_swap_remove(&vec, 3, nullptr), VECTOR_ERR_OUT_OF_BOUNDS);
@@ -430,7 +430,7 @@ cuno_test(swap_remove_out_of_bounds_is_rejected) {
     vector_free(&vec);
 }
 
-cuno_test(clear_keeps_capacity) {
+cuno_test("clear keeps capacity") {
     Vector vec;
     make_ints(&vec, 5);
     size_t cap = vec.cap;
@@ -448,11 +448,11 @@ cuno_test(clear_keeps_capacity) {
     vector_free(&vec);
 }
 
-cuno_test(clear_null_is_noop) {
+cuno_test("clear null is noop") {
     vector_clear(nullptr); // クラッシュしない
 }
 
-cuno_test(shrink_to_fit_releases_unused_capacity) {
+cuno_test("shrink to fit releases unused capacity") {
     Vector vec;
     make_ints(&vec, 5);
     cuno_require_eq(vec.cap, 8);
@@ -463,7 +463,7 @@ cuno_test(shrink_to_fit_releases_unused_capacity) {
     vector_free(&vec);
 }
 
-cuno_test(shrink_to_fit_when_full_keeps_buffer) {
+cuno_test("shrink to fit when full keeps buffer") {
     Vector vec;
     make_ints(&vec, 4);
     cuno_require_eq(vec.cap, 4);
@@ -475,7 +475,7 @@ cuno_test(shrink_to_fit_when_full_keeps_buffer) {
     vector_free(&vec);
 }
 
-cuno_test(shrink_to_fit_on_empty_frees_buffer) {
+cuno_test("shrink to fit on empty frees buffer") {
     Vector vec;
     make_ints(&vec, 5);
     vector_clear(&vec);
@@ -490,7 +490,7 @@ cuno_test(shrink_to_fit_on_empty_frees_buffer) {
     vector_free(&vec);
 }
 
-cuno_test(shrink_to_fit_rejects_invalid_arguments) {
+cuno_test("shrink to fit rejects invalid arguments") {
     Vector vec;
     cuno_check_eq(vector_shrink_to_fit(nullptr), VECTOR_ERR_INVALID);
     cuno_require_eq(vector_init(&vec, sizeof(int), 0), VECTOR_OK);
@@ -498,7 +498,7 @@ cuno_test(shrink_to_fit_rejects_invalid_arguments) {
     cuno_check_eq(vector_shrink_to_fit(&vec), VECTOR_ERR_INVALID); // 解放後は使えない
 }
 
-cuno_test(works_with_one_byte_elements) {
+cuno_test("works with one byte elements") {
     Vector vec;
     cuno_require_eq(vector_init(&vec, sizeof(char), 0), VECTOR_OK);
     const char *text = "hello";
@@ -516,7 +516,7 @@ cuno_test(works_with_one_byte_elements) {
     vector_free(&vec);
 }
 
-cuno_test(works_with_odd_sized_elements) {
+cuno_test("works with odd sized elements") {
     // 3 バイトの要素：要素サイズが 2 の累乗やワード長でなくてもアドレス計算が正しいか
     typedef struct Rgb {
         unsigned char r, g, b;
@@ -545,7 +545,7 @@ static uint32_t next_random(uint32_t *state) {
     return *state >> 8;                       // 下位ビットは周期が短いので捨てる
 }
 
-cuno_test(random_operations_match_reference_model) {
+cuno_test("random operations match reference model") {
     // 単純な固定長配列を「正解の模型」として、同じ操作を両方に加えて比べる
     enum { MODEL_CAP = 256, STEPS = 2000 };
     int model[MODEL_CAP];

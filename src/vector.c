@@ -239,21 +239,21 @@ VectorError vector_shrink_to_fit(Vector *vec) {
 #ifdef CUNO_TEST
 #include <cuno/test.h>
 
-cuno_test(next_capacity_starts_at_minimum) {
+cuno_test("next capacity starts at minimum") {
     cuno_check_eq(next_capacity(0, 1), MIN_CAPACITY);
     cuno_check_eq(next_capacity(1, 2), MIN_CAPACITY);
 }
 
-cuno_test(next_capacity_doubles) {
+cuno_test("next capacity doubles") {
     cuno_check_eq(next_capacity(4, 5), 8);
     cuno_check_eq(next_capacity(8, 9), 16);
 }
 
-cuno_test(next_capacity_uses_required_when_doubling_is_not_enough) {
+cuno_test("next capacity uses required when doubling is not enough") {
     cuno_check_eq(next_capacity(4, 100), 100);
 }
 
-cuno_test(next_capacity_saturates_instead_of_overflowing) {
+cuno_test("next capacity saturates instead of overflowing") {
     size_t half = SIZE_MAX / 2 + 1;
     cuno_check_eq(next_capacity(half, half + 1), SIZE_MAX);
 }
