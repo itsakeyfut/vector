@@ -15,3 +15,6 @@ allow = ["clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling"]
 
 [lib]
 kind = "static"
+
+[dependencies]
+allocator = { path = "../allocator" }
