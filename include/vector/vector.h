@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+#include <allocator/allocator.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,11 +32,19 @@ typedef struct Vector {
     size_t cap;
     // 1要素あたりのバイト数
     size_t elem_size;
+    // バッファの確保に使うアロケータ
+    Allocator allocator;
 } Vector;
 
 // 配列を初期化する。initial_cap == 0 ならメモリは確保しない。
 // 失敗した場合も *vec は空の状態になっているので、vector_free() で解放できる。
 [[nodiscard]] VECTOR_API VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap);
+
+// vector_init と同じだが、バッファの確保に allocator を使う。vector_init は heap_allocator()
+// を使う。
+[[nodiscard]] VECTOR_API VectorError vector_init_with_allocator(Vector *vec, Allocator allocator,
+                                                                size_t elem_size,
+                                                                size_t initial_cap);
 
 // 容量を少なくとも min_cap 要素分にする。すでに足りていれば何もしない。
 // 失敗した場合、*vec は変更されない。

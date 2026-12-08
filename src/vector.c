@@ -1,12 +1,15 @@
+#include "allocator/allocator.h"
 #include <vector/vector.h>
 
 #include <stdckdint.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 // 最初に確保するときの最小容量
 static constexpr size_t MIN_CAPACITY = 4;
+
+// バッファのアラインメント。malloc と同じく、どの基本型にも合う境界にそろえる
+static constexpr size_t BUFFER_ALIGN = alignof(max_align_t);
 
 // i 番目の要素の先頭アドレスを返す。呼び出し側が i < cap を保証すること。
 static unsigned char *element_ptr(const Vector *vec, size_t i) {
@@ -31,7 +34,8 @@ static VectorError set_capacity(Vector *vec, size_t new_cap) {
     }
 
     // realloc の結果は一時変数で受ける。失敗時は元のバッファが残っている。
-    unsigned char *data = realloc(vec->data, bytes);
+    unsigned char *data = allocator_realloc(vec->allocator, vec->data, vec->cap * vec->elem_size,
+                                            bytes, BUFFER_ALIGN);
     if (data == nullptr) {
         return VECTOR_ERR_NOMEM;
     }
@@ -54,11 +58,16 @@ static VectorError grow_for_one(Vector *vec) {
 }
 
 VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap) {
-    if (vec == nullptr || elem_size == 0) {
+    return vector_init_with_allocator(vec, heap_allocator(), elem_size, initial_cap);
+}
+
+VectorError vector_init_with_allocator(Vector *vec, Allocator allocator, size_t elem_size,
+                                       size_t initial_cap) {
+    if (vec == nullptr || allocator.vtable == nullptr || elem_size == 0) {
         return VECTOR_ERR_INVALID;
     }
 
-    *vec = (Vector){.elem_size = elem_size};
+    *vec = (Vector){.elem_size = elem_size, .allocator = allocator};
 
     if (initial_cap == 0) {
         return VECTOR_OK;
@@ -69,7 +78,7 @@ VectorError vector_init(Vector *vec, size_t elem_size, size_t initial_cap) {
         return VECTOR_ERR_OVERFLOW;
     }
 
-    unsigned char *data = malloc(bytes);
+    unsigned char *data = allocator_alloc(allocator, bytes, BUFFER_ALIGN);
     if (data == nullptr) {
         return VECTOR_ERR_NOMEM;
     }
@@ -83,7 +92,9 @@ void vector_free(Vector *vec) {
     if (vec == nullptr) {
         return;
     }
-    free(vec->data);
+    if (vec->data != nullptr) {
+        allocator_free(vec->allocator, vec->data, vec->cap * vec->elem_size, BUFFER_ALIGN);
+    }
     *vec = (Vector){};
 }
 
@@ -227,8 +238,8 @@ VectorError vector_shrink_to_fit(Vector *vec) {
         return VECTOR_OK;
     }
     if (vec->len == 0) {
-        // realloc(p, 0) は C23 で未定義動作なので、明示的に free する
-        free(vec->data);
+        // 大きさ 0 への realloc はできないので、明示的に解放する
+        allocator_free(vec->allocator, vec->data, vec->cap * vec->elem_size, BUFFER_ALIGN);
         vec->data = nullptr;
         vec->cap = 0;
         return VECTOR_OK;
